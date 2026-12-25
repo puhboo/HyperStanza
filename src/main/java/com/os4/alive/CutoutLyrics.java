@@ -64,6 +64,7 @@ final class CutoutLyrics implements AliveMetaphorRenderer {
     private int lastAt, recut;
     private float push = 1f, pushY, leftPush = 1f, leftY;
     private final List<Tile> leaving = new ArrayList<>();
+    private int mood;
     private int leftAt, leaveStyle, lastMs, lastSlot = Integer.MIN_VALUE;
 
     CutoutLyrics(float density, AliveHost host) {
@@ -333,6 +334,7 @@ final class CutoutLyrics implements AliveMetaphorRenderer {
                 + width + '|' + (int) bandTop + '|' + (int) bandBottom;
         if (!key.equals(cacheKey)) {
             int slot = interlude ? -1 - dotsFor : focus * 64 + part;
+            if (slot != lastSlot) mood = Mood.read(host);
             // The old line flies off only when the song moves on, not on a seek or a resize.
             leaving.clear();
             if (!still && slot != lastSlot && Math.abs(ms - lastMs) < 500) {
@@ -340,7 +342,9 @@ final class CutoutLyrics implements AliveMetaphorRenderer {
                 leftAt = ms;
                 leftPush = push;
                 leftY = pushY;
-                leaveStyle = Math.floorMod((host.trackKey() + slot).hashCode() * 31, 4);
+                // Loud: scatter or blow sideways. Calm: fall or peel.
+                leaveStyle = Mood.pick(new Random((host.trackKey() + slot).hashCode() * 31L), 4, r -> r, mood,
+                        Mood.mask(1, 2), Mood.mask(0, 3));
             }
             lastSlot = slot;
             cacheKey = key;
@@ -361,7 +365,7 @@ final class CutoutLyrics implements AliveMetaphorRenderer {
                     t.wordAt += from;
                 }
                 // Now and then each word is thrown in whole, from its own direction.
-                thrown = Math.floorMod(seed * 31, 3) == 0;
+                thrown = mood == Mood.LOUD || mood == Mood.EVEN && Math.floorMod(seed * 31, 3) == 0;
                 backingFrom = tiles.size();
                 if (two) layout(tiles, backing.aliveText(), seed + 1, width * .9f,
                         bandTop + bandH * .82f, bandH * .28f, size * .6f);

@@ -59,6 +59,7 @@ final class PosterLyrics implements AliveMetaphorRenderer {
     private int flat = -1, flatAt;
     private String flatText = "";
     private float flatTop, flatH;
+    private int mood;
     private int ink, leftInk, leftAt, lastMs, lastSlot = Integer.MIN_VALUE;
 
     /** How long the animations take against their normal length: a 3 s line rushes, a 7 s line lingers. */
@@ -363,10 +364,11 @@ final class PosterLyrics implements AliveMetaphorRenderer {
         String[] units = units(text, at);
         if (units.length == 0) return;
         Random random = new Random(seed);
-        int roll = random.nextInt(8);
         float h = bandH - backingRoom, centre = bandTop + h * .5f;
-        int style = pick(roll, cells(text), units.length, wide(units[0].charAt(0)),
-                CutoutLyrics.separable(text));
+        int cells = cells(text);
+        boolean cjk = wide(units[0].charAt(0)), separable = CutoutLyrics.separable(text);
+        int style = Mood.pick(random, 8, roll -> pick(roll, cells, units.length, cjk, separable), mood,
+                Mood.mask(GIANT, WALL, HERO, STRIPS, STAIRS), Mood.mask(SIDES, ARC, COLUMNS, RING));
         if (style == WALL || style == STRIPS) {
             flat = style;
             flatText = text;
@@ -405,6 +407,7 @@ final class PosterLyrics implements AliveMetaphorRenderer {
                 + width + '|' + (int) bandTop + '|' + (int) bandBottom;
         if (!key.equals(cacheKey)) {
             int slot = interlude ? -1 - dotsFor : focus * 64 + part;
+            if (slot != lastSlot) mood = Mood.read(host);
             leaving = new ArrayList<>();
             boolean moved = !still && slot != lastSlot && Math.abs(ms - lastMs) < 500;
             // Some pairs of lines share the page: the first sits high and stays while the second lands low.

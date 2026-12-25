@@ -57,6 +57,7 @@ final class DoodleLyrics implements AliveMetaphorRenderer {
     private PathEffect[] edges;
     private Shader sky;
     private String cacheKey = "";
+    private int mood;
     private int entry, style, leftAt, madeAt, lastMs, lastSlot = Integer.MIN_VALUE;
     private float pace = 1f, centreY, blockH;
     private int tint = 0xFFFFFFFF;
@@ -375,7 +376,11 @@ final class DoodleLyrics implements AliveMetaphorRenderer {
         String[] units = PosterLyrics.units(text, at);
         if (units.length == 0) return;
         Random random = new Random(seed);
-        style = pick(random.nextInt(STYLES), PosterLyrics.cells(text), PosterLyrics.wide(units[0].charAt(0)));
+        int cells = PosterLyrics.cells(text);
+        boolean cjk = PosterLyrics.wide(units[0].charAt(0));
+        style = Mood.pick(random, STYLES, roll -> pick(roll, cells, cjk), mood,
+                Mood.mask(HUGE, WALL, STAMP, CROWD, TOWER, TWICE, SHRINK, COLUMN),
+                Mood.mask(NOTE, SOLO, TINY, MURMUR, CORNERS, ECHO, CASCADE, SKY));
         // Big rows and notes leave room for the line before; the sky and the column take the page.
         if (halfPage(style)) {
             h *= .49f;
@@ -462,6 +467,7 @@ final class DoodleLyrics implements AliveMetaphorRenderer {
         }
         if (!key.equals(cacheKey)) {
             int slot = interlude ? -1 - dotsFor : focus * 64 + part;
+            if (slot != lastSlot) mood = Mood.read(host);
             leaving.clear();
             boolean moved = !still && slot != lastSlot && Math.abs(ms - lastMs) < 500;
             List<Glyph> before = new ArrayList<>(glyphs);
@@ -478,7 +484,8 @@ final class DoodleLyrics implements AliveMetaphorRenderer {
             glyphs.clear();
             madeAt = ms;
             pace = PosterLyrics.pace(interlude ? 5000 : partEnd - partStart);
-            entry = new Random(focus * 31L + part + host.trackKey().hashCode()).nextInt(ENTRIES);
+            entry = Mood.pick(new Random(focus * 31L + part + host.trackKey().hashCode()), ENTRIES, r -> r, mood,
+                    Mood.mask(DROP, SLAM, SPIN), Mood.mask(POP, RISE, ASSEMBLE));
             long seed = (host.trackKey() + focus + '.' + part).hashCode() * 2654435761L;
             if (interlude) {
                 style = NOTE;
@@ -671,7 +678,8 @@ final class DoodleLyrics implements AliveMetaphorRenderer {
         Random random = new Random(leftAt * 2654435761L);
         float cx = width * .5f, cy = bandTop + bandH * .5f;
         plain = true;
-        switch (random.nextInt(6)) {
+        // Loud: scatter, rain, flood. Calm: wash, suck in, scroll off.
+        switch (Mood.pick(random, 6, r -> r, mood, Mood.mask(0, 1, 3), Mood.mask(2, 4, 5))) {
             case 0: // little copies scattered over the page
                 for (int copy = 0; copy < 6; copy++) {
                     ghost(canvas, width, (random.nextFloat() - .5f) * width * .7f,
