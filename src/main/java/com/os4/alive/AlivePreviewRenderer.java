@@ -4,6 +4,7 @@
 package com.os4.alive;
 
 import android.content.Context;
+import android.content.res.Resources;
 import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -34,14 +35,31 @@ final class AlivePreviewRenderer implements AlivePreview {
     private static final int LIFT_RETURN_MS = 280;
     private static final float HDR_SHORT_GLOW = 0.72f;
 
-    private static final PreviewLine[] LINES = {
-            new PreviewLine("alive in every color", 0, 2800,
-                    new int[]{0, 800, 1200, 1900}, new int[]{700, 1100, 1800, 2600}),
-            new PreviewLine("glow with the music", 3000, 5400,
-                    new int[]{3000, 3800, 4200, 4600}, new int[]{3700, 4100, 4500, 5400}),
-            new PreviewLine("painted by the cover", 5600, 8300,
-                    new int[]{5600, 6500, 6900, 7300}, new int[]{6400, 6800, 7200, 8300})
-    };
+    private final PreviewLine[] lines;
+
+    private static PreviewLine[] sampleLines(Context context) {
+        String first = "alive in every color";
+        String second = "glow with the music";
+        String third = "painted by the cover";
+        try {
+            Context extension = context.createPackageContext("com.puhboo.hyperstanza", 0);
+            Resources res = extension.createConfigurationContext(context.getResources().getConfiguration())
+                    .getResources();
+            first = res.getString(R.string.preview_line_1);
+            second = res.getString(R.string.preview_line_2);
+            third = res.getString(R.string.preview_line_3);
+        } catch (Exception unavailable) {
+            // Preserve the English sample when the extension resources are inaccessible.
+        }
+        return new PreviewLine[]{
+                new PreviewLine(first, 0, 2800,
+                        new int[]{0, 800, 1200, 1900}, new int[]{700, 1100, 1800, 2600}),
+                new PreviewLine(second, 3000, 5400,
+                        new int[]{3000, 3800, 4200, 4600}, new int[]{3700, 4100, 4500, 5400}),
+                new PreviewLine(third, 5600, 8300,
+                        new int[]{5600, 6500, 6900, 7300}, new int[]{6400, 6800, 7200, 8300})
+        };
+    }
 
     private final Context context;
     private final float density;
@@ -64,6 +82,7 @@ final class AlivePreviewRenderer implements AlivePreview {
         this.context = app != null ? app : context;
         this.density = density;
         this.mode = AliveLyricsEffects.clampMode(mode);
+        this.lines = sampleLines(context);
         this.style = mode;
         textPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         textPaint.setTextAlign(Paint.Align.LEFT);
@@ -104,7 +123,7 @@ final class AlivePreviewRenderer implements AlivePreview {
         }
         boolean live = liveLine != null;
         int ms = live ? liveMs() : (int) (timeMs % LOOP_MS);
-        PreviewLine line = live ? liveLine : LINES[focusAt(ms)];
+        PreviewLine line = live ? liveLine : lines[focusAt(ms)];
         drawBackdrop(canvas, width, height, timeMs);
         drawSampleLine(canvas, width, height, ms, line);
     }
@@ -126,13 +145,13 @@ final class AlivePreviewRenderer implements AlivePreview {
         int ms = (int) (timeMs % LOOP_MS);
         int focus = focusAt(ms);
         metaphor.draw(canvas, width, height, height * 0.18f, height * 0.84f,
-                Arrays.asList(LINES), focus, -1, ms, 1f, false, 1);
+                Arrays.asList(lines), focus, -1, ms, 1f, false, 1);
     }
 
-    private static int focusAt(int ms) {
+    private int focusAt(int ms) {
         int focus = 0;
-        for (int i = 1; i < LINES.length; i++) {
-            if (ms >= LINES[i].aliveStart()) focus = i;
+        for (int i = 1; i < lines.length; i++) {
+            if (ms >= lines[i].aliveStart()) focus = i;
         }
         return focus;
     }

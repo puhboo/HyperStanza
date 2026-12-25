@@ -31,4 +31,12 @@
     <string name="companion_search_message_0">looking for your lyrics…</string>
     <string name="companion_search_message_1">checking for lyrics…</string>
     <string name="companion_search_message_2">searching for lyrics…</string>
+    <plurals name="companion_bars">
+        <item quantity="one">%d bar</item>
+        <item quantity="other">%d bars</item>
+    </plurals>
+    <string name="companion_seconds">%ds</string>
+    <string name="preview_line_1">alive in every color</string>
+    <string name="preview_line_2">glow with the music</string>
+    <string name="preview_line_3">painted by the cover</string>
 </resources>

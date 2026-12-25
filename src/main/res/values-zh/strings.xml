@@ -31,4 +31,8 @@
     <string name="companion_search_message_0">正在寻找歌词…</string>
     <string name="companion_search_message_1">正在检查歌词…</string>
     <string name="companion_search_message_2">正在搜索歌词…</string>
+    <plurals name="companion_bars">
+        <item quantity="other">%d 小节</item>
+    </plurals>
+    <string name="companion_seconds">%d 秒</string>
 </resources>

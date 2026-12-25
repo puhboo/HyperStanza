@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="module_description">Tiện ích hiệu ứng lời bài hát Alive dành cho HyperMusicCover-Enhanced.</string>
+    <string name="schema_group">Hiệu ứng lời bài hát</string>
+    <string name="schema_mode">Kiểu hiệu ứng Alive</string>
+    <string name="schema_mode_summary">Chọn kiểu chuyển động và hiệu ứng lời bài hát trên màn hình khóa. Nếu tắt, lời bài hát sẽ dùng hoạt ảnh mặc định.</string>
+    <string name="schema_mode_off">Tắt</string>
+    <string name="schema_mode_subtle">Nhẹ nhàng</string>
+    <string name="schema_mode_dramatic">Mạnh mẽ</string>
+    <string name="schema_mode_eye_candy">Rực rỡ</string>
+    <string name="schema_mode_metaphor">Mực in (Metaphor)</string>
+    <string name="schema_mode_poster">Chữ áp phích</string>
+    <string name="schema_mode_doodle">Chữ vẽ tay</string>
+    <string name="schema_mode_cutout">Chữ cắt dán</string>
+
+    <string name="schema_companion_group">Linh vật theo nhịp</string>
+    <string name="schema_companion">Linh vật theo nhịp</string>
+    <string name="schema_companion_summary">Linh vật nhún nhảy theo nhịp âm trầm trong đoạn nhạc không có lời hát. Nếu cả bài chưa có lời, linh vật sẽ hiện trên một trang riêng. Nút lời bài hát vẫn dùng để tìm lời.</string>
+    <string name="schema_companion_players">Ứng dụng phát nhạc hỗ trợ linh vật</string>
+    <string name="schema_companion_players_summary">Chọn ứng dụng phát nhạc có thể điều khiển linh vật theo nhịp. Nếu không chọn ứng dụng nào, tính năng sẽ áp dụng cho tất cả.</string>
+    <string name="schema_companion_players_all">Tất cả ứng dụng phát nhạc</string>
+    <string name="schema_companion_players_empty">Chưa tìm thấy ứng dụng phát nhạc tương thích. Hãy mở một ứng dụng rồi mở lại mục này.</string>
+    <string name="schema_companion_players_done">Xong</string>
+
+    <string name="companion_message_0">Chưa có lời bài hát, nhưng có mình đây</string>
+    <string name="companion_message_1">Cùng mình nhảy theo nhạc nhé…</string>
+    <string name="companion_message_2">Không có lời, nhưng vẫn còn nhịp điệu</string>
+    <string name="companion_message_3">Đừng lo, mọi chuyện sẽ ổn thôi</string>
+    <string name="companion_message_4">Chưa có lời bài hát…</string>
+    <string name="companion_search_message_0">Đang tìm lời bài hát cho bạn…</string>
+    <string name="companion_search_message_1">Đang kiểm tra lời bài hát…</string>
+    <string name="companion_search_message_2">Đang tra cứu lời bài hát…</string>
+
+    <plurals name="companion_bars">
+        <item quantity="other">%d ô nhịp</item>
+    </plurals>
+    <string name="companion_seconds">%d giây</string>
+    <string name="preview_line_1">Sắc màu sống động</string>
+    <string name="preview_line_2">Tỏa sáng theo nhạc</string>
+    <string name="preview_line_3">Màu từ ảnh bìa</string>
+</resources>

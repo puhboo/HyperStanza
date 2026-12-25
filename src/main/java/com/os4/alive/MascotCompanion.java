@@ -52,6 +52,7 @@ final class MascotCompanion implements AliveCompanion {
     private final RectF pillRect = new RectF();
     private final Rect src = new Rect();
     private final RectF dst = new RectF();
+    private Resources localizedResources;
     private Bitmap mascot;
     private Bitmap searchMascot;
     private String[] messages = {""};
@@ -96,12 +97,22 @@ final class MascotCompanion implements AliveCompanion {
         bitmapPaint.setFilterBitmap(true);
         labelPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
         labelPaint.setTextAlign(Paint.Align.CENTER);
-        loadResources();
+        loadResources(context);
     }
 
-    private void loadResources() {
+    private void loadResources(Context displayContext) {
         try {
-            Resources res = context.getPackageManager().getResourcesForApplication(PKG);
+            // This is rendered in SystemUI. Resolve the extension resources for the
+            // display context's locale, not the extension provider's process.
+            Resources res;
+            try {
+                res = displayContext.createPackageContext(PKG, 0)
+                        .createConfigurationContext(displayContext.getResources().getConfiguration())
+                        .getResources();
+            } catch (Exception unavailable) {
+                res = context.getPackageManager().getResourcesForApplication(PKG);
+            }
+            localizedResources = res;
             mascot = loadBitmap(res, R.drawable.stanza_mascot);
             searchMascot = loadBitmap(res, R.drawable.stanza_mascot_search);
             messages = new String[]{
@@ -118,6 +129,7 @@ final class MascotCompanion implements AliveCompanion {
             };
         } catch (Throwable t) {
             Log.w(TAG, "mascot resources unavailable: " + t);
+            localizedResources = null;
             mascot = null;
             searchMascot = null;
             messages = new String[]{""};
@@ -276,15 +288,19 @@ final class MascotCompanion implements AliveCompanion {
     }
 
     /** Bars (groups of four beats) left when the tempo is known, otherwise seconds. */
-    private static String interludeLabel(long remainingMs, int bpm) {
+    private String interludeLabel(long remainingMs, int bpm) {
         long ms = Math.max(0L, remainingMs);
         if (bpm > 0) {
             double beats = ms * bpm / 60000.0;
             int bars = Math.min(99, Math.max(1, (int) Math.ceil(beats / 4.0 - 0.05)));
-            return bars == 1 ? "1 bar" : bars + " bars";
+            return localizedResources != null
+                    ? localizedResources.getQuantityString(R.plurals.companion_bars, bars, bars)
+                    : (bars == 1 ? "1 bar" : bars + " bars");
         }
         int secs = Math.max(1, (int) Math.ceil(ms / 1000.0));
-        return secs + "s";
+        return localizedResources != null
+                ? localizedResources.getString(R.string.companion_seconds, secs)
+                : secs + "s";
     }
 
     @Override public boolean pageHit(float x, float y) {

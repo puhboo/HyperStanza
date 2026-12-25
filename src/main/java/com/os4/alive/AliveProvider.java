@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.service.media.MediaBrowserService;
 import android.net.Uri;
@@ -21,6 +22,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 
 /** Settings and schema for the alive-lyrics extension; the host controls them over this bridge. */
 public final class AliveProvider extends ContentProvider {
@@ -102,8 +104,18 @@ public final class AliveProvider extends ContentProvider {
         }
     }
 
-    private Bundle schema() {
+    private Bundle schema(Bundle data) {
         Context c = getContext();
+        // The HMC-E settings language can differ from the device language.
+        String tag = data == null ? null : data.getString("locale");
+        if (tag != null && !tag.isEmpty()) {
+            Locale locale = Locale.forLanguageTag(tag);
+            if (!locale.getLanguage().isEmpty()) {
+                Configuration config = new Configuration(c.getResources().getConfiguration());
+                config.setLocale(locale);
+                c = c.createConfigurationContext(config);
+            }
+        }
         ArrayList<String> choices = new ArrayList<>();
         choices.add(c.getString(R.string.schema_mode_off));
         choices.add(c.getString(R.string.schema_mode_subtle));
@@ -174,7 +186,7 @@ public final class AliveProvider extends ContentProvider {
         if (!own && !host && !wake && !system) throw new SecurityException("Untrusted HyperStanza bridge caller");
         if ("schema".equals(method)) {
             if (!host && !own) throw new SecurityException("Only the host can read the settings page");
-            return schema();
+            return schema(data);
         } else if ("configure".equals(method)) {
             if (!host && !own) throw new SecurityException("Only the host can configure HyperStanza");
             if (data != null) {
