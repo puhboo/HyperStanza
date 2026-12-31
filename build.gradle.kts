@@ -19,8 +19,8 @@ android {
         applicationId = "com.puhboo.hyperstanza"
         minSdk = 35
         targetSdk = 37
-        versionCode = (findProperty("stanzaVersionCode") as String?)?.toInt() ?: 7
-        versionName = (findProperty("stanzaVersionName") as String?) ?: "0.1.6-alpha"
+        versionCode = (findProperty("stanzaVersionCode") as String?)?.toInt() ?: 8
+        versionName = (findProperty("stanzaVersionName") as String?) ?: "0.1.7-alpha"
     }
     buildFeatures { buildConfig = true }
     signingConfigs {
