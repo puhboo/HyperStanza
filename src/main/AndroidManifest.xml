@@ -18,6 +18,7 @@
     <application android:label="HyperStanza" android:icon="@drawable/ic_launcher_hyperstanza"
         android:description="@string/module_description"
         android:allowBackup="false" android:usesCleartextTraffic="false">
+        <meta-data android:name="hmce_stage" android:value="alpha" />
         <activity android:name=".Wake" android:exported="true"
             android:excludeFromRecents="true" android:theme="@android:style/Theme.NoDisplay" />
         <provider android:name=".AliveProvider"
